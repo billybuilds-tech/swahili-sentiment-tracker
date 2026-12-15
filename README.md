@@ -7,7 +7,7 @@ is positive, negative or neutral, and shows how opinion changes over time.
 
 - [x] Download, clean and describe the data
 - [x] Baseline model (TF-IDF and logistic regression)
-- [ ] Transformer that knows Swahili (AfroXLMR)
+- [x] Transformer that knows Swahili (AfroXLMR)
 - [ ] Polarity tracking from a CSV of dated comments
 - [ ] Demo that runs in the browser
 
@@ -19,15 +19,23 @@ Scores on the 748 tweets of the Swahili test set:
 |---|---:|---:|
 | Always neutral | 0.248 | 0.442 |
 | Baseline: TF-IDF and logistic regression | 0.462 | 0.538 |
+| AfroXLMR-base, fine-tuned here | 0.568 | 0.593 |
+| AfroXLMR-large, fine-tuned here | 0.566 | 0.569 |
 | AfroXLMR-large, published by the AfriSenti organisers | | 0.634 |
 
 Macro F1 is the main score because it counts all three labels equally, and only 11% of the tweets are
 negative. The published figure comes from the
 [SemEval-2023 paper](https://arxiv.org/abs/2304.06845), which reports weighted F1 only.
 
-The baseline finds 38% of the negative tweets in dev and calls most of the others neutral. That is
-too low to track complaints, so the next step is a transformer trained on African languages. The
-[baseline report](reports/baseline.md) has the scores per label and how the setup was chosen.
+The fine-tuned rows are averages over three random seeds. Base and large are too close to separate,
+so the rest of the project uses base. It is the smaller of the two and trains in about two minutes on
+a free Colab GPU. Both stay below the published weighted F1.
+
+The weak spot is negative tweets. The best run finds 46% of them in dev, up from 38% for the
+baseline, so it still misses more than half.
+
+The [baseline report](reports/baseline.md) and the [transformer report](reports/transformer.md) have
+the scores per label and how each model was chosen.
 
 ## Data
 
