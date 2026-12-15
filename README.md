@@ -8,7 +8,7 @@ is positive, negative or neutral, and shows how opinion changes over time.
 - [x] Download, clean and describe the data
 - [x] Baseline model (TF-IDF and logistic regression)
 - [x] Transformer that knows Swahili (AfroXLMR)
-- [ ] Polarity tracking from a CSV of dated comments
+- [x] Polarity tracking from a CSV of dated comments
 - [ ] Demo that runs in the browser
 
 ## Results
@@ -50,8 +50,13 @@ polarity of each period, and a chart. Polarity is the share of positive comments
 negative ones, so it runs from -1 to 1. `--help` lists the options for other column names, date
 formats, and daily or monthly periods.
 
-The tracker uses AfroXLMR when its weights are in `models/afroxlmr`, and the baseline otherwise. The
-comments in [examples/comments.csv](examples/comments.csv) are made up.
+The tracker uses AfroXLMR when its weights are in `models/afroxlmr`, and the baseline otherwise.
+
+The chart below comes from AfroXLMR and [examples/comments.csv](examples/comments.csv), 84 made-up
+comments for an online shop. They describe late deliveries in the weeks of 5 and 12 October, where
+polarity falls below zero.
+
+![Weekly polarity of the example comments](reports/figures/example_trend.png)
 
 In a test on periods of 100 tweets with known labels, AfroXLMR got the direction of real changes
 right 97% of the time but showed only about half of their size. The
