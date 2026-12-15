@@ -22,8 +22,9 @@ from transformers import (
 )
 
 from swahili_sentiment import LABELS
+from swahili_sentiment.classify import MODEL_DIR
 from swahili_sentiment.compare import load_runs, save_runs
-from swahili_sentiment.data import ROOT, build, download, load_raw
+from swahili_sentiment.data import build, download, load_raw
 from swahili_sentiment.evaluate import scores
 
 
@@ -39,7 +40,6 @@ PRETRAINED = {
     "large": Pretrained("Davlan/afro-xlmr-large", "7036fa1ed38d3418a122d3c7e00d5c748ed29f08", 1e-5),
 }
 MAX_TOKENS = 128
-MODEL_DIR = ROOT / "models" / "afroxlmr"
 
 
 def predict(model, tokenizer, texts, batch_size: int = 64) -> list[str]:

@@ -9,3 +9,6 @@ data/
 
 # Fine-tuned weights, over 1 GB each
 models/
+
+# Written by the tracker
+output/

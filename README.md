@@ -37,6 +37,26 @@ baseline, so it still misses more than half.
 The [baseline report](reports/baseline.md) and the [transformer report](reports/transformer.md) have
 the scores per label and how each model was chosen.
 
+## Tracking opinion over time
+
+Give the tracker a CSV with a `date` and a `text` column:
+
+```bash
+python -m swahili_sentiment.track examples/comments.csv --every week
+```
+
+It labels every comment and writes three files to `output/`: the labelled comments, a table with the
+polarity of each period, and a chart. Polarity is the share of positive comments minus the share of
+negative ones, so it runs from -1 to 1. `--help` lists the options for other column names, date
+formats, and daily or monthly periods.
+
+The tracker uses AfroXLMR when its weights are in `models/afroxlmr`, and the baseline otherwise. The
+comments in [examples/comments.csv](examples/comments.csv) are made up.
+
+In a test on periods of 100 tweets with known labels, AfroXLMR got the direction of real changes
+right 97% of the time but showed only about half of their size. The
+[tracking report](reports/tracking.md) explains the test and how to read a trend.
+
 ## Data
 
 The tweets come from the Swahili part of
