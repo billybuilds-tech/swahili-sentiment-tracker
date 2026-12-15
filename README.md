@@ -6,6 +6,20 @@ neutral, and shows how opinion changes over time.
 **[Try it in your browser](https://huggingface.co/spaces/billybuilds-tech/swahili-sentiment-tracker)**.
 The first use downloads about 130 MB, and the text you write stays on your device.
 
+## What it is for
+
+A shop, bank or phone company can get more Swahili comments in a month than its team has time to read.
+This tool labels them all and charts the balance of positive and negative comments by day, week or
+month. When the line drops, the team knows which week's comments to read first.
+
+Researchers and journalists can follow opinion on a public topic in the same way. Developers can use
+the [fine-tuned model](https://huggingface.co/billybuilds-tech/afroxlmr-swahili-sentiment) in their own
+Swahili apps.
+
+Use it for trends across many comments. About four in ten single answers are wrong, so it should not
+decide anything about one person or one comment. The model learned from tweets, and its accuracy on
+other kinds of text has not been measured.
+
 ## Results
 
 Scores on the 748 tweets of the Swahili test set:
