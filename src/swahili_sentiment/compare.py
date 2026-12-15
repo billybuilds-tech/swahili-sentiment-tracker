@@ -54,6 +54,7 @@ def score_runs(runs: list[dict], data: pd.DataFrame) -> pd.DataFrame:
                     f"for {len(truth)} {split} tweets"
                 )
             result = scores(truth, run[split])
+            result["negative_recall"] = per_label(truth, run[split]).loc["negative", "recall"]
             rows.append({"model": run["model"], "seed": run["seed"], "split": split, **result})
     return pd.DataFrame(rows)
 
@@ -83,20 +84,22 @@ def write_report(runs: list[dict], data: pd.DataFrame) -> str:
         "",
         "## Scores",
         "",
-        "| Model | Runs | Dev macro F1 | Test macro F1 | Test weighted F1 |",
-        "|---|---:|---:|---:|---:|",
+        "| Model | Runs | Dev macro F1 | Test macro F1 | Test weighted F1 | Test negative recall |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for model, rows in table.groupby("model", sort=False):
         dev, test = (rows[rows["split"] == split] for split in ("dev", "test"))
         lines.append(
             f"| {model} | {len(test)} | {_mean(dev['macro_f1'])} | {_mean(test['macro_f1'])} "
-            f"| {_mean(test['weighted_f1'])} |"
+            f"| {_mean(test['weighted_f1'])} | {_mean(test['negative_recall'])} |"
         )
     lines += [
-        *[f"| {name} (published) | | | | {score:.3f} |" for name, score in PUBLISHED.items()],
+        *[f"| {name} (published) | | | | {score:.3f} | |" for name, score in PUBLISHED.items()],
         "",
         "Scores with ± are the mean and standard deviation over runs with different random seeds. "
-        "Dev is a little optimistic for AfroXLMR because it also picks the epoch to keep. The "
+        "Dev is a little optimistic for AfroXLMR because it also picks the epoch to keep. Negative "
+        "recall is the share of negative tweets that the model finds. It moves a lot between dev "
+        "and test, which have only 48 and 80 negative tweets. The "
         f"published scores are from the [SemEval-2023 Task 12 paper]({PAPER}).",
         "",
         "## Where it goes wrong",

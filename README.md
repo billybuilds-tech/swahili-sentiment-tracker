@@ -27,12 +27,13 @@ Macro F1 is the main score because it counts all three labels equally, and only 
 negative. The published figure comes from the
 [SemEval-2023 paper](https://arxiv.org/abs/2304.06845), which reports weighted F1 only.
 
-The fine-tuned rows are averages over three random seeds. Base and large are too close to separate,
-so the rest of the project uses base. It is the smaller of the two and trains in about two minutes on
-a free Colab GPU. Both stay below the published weighted F1.
+The fine-tuned rows are averages over three random seeds. Base and large are too close to separate
+on macro F1, so the rest of the project uses base, which is half the size and trains in about two
+minutes on a free Colab GPU. Both stay below the published weighted F1.
 
-The weak spot is negative tweets. The best run finds 46% of them in dev, up from 38% for the
-baseline, so it still misses more than half.
+For tracking complaints, the negative label matters most. Base finds 62% of the negative tweets in
+test, up from 39% for the baseline, and large finds 77%. These shares move a lot because dev and test
+have only 48 and 80 negative tweets: the best base run finds 46% in dev.
 
 The [baseline report](reports/baseline.md) and the [transformer report](reports/transformer.md) have
 the scores per label and how each model was chosen.
@@ -101,7 +102,8 @@ run:
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billybuilds-tech/swahili-sentiment-tracker/blob/main/notebooks/train_afroxlmr.ipynb)
 
-On your own GPU, install the extra packages and run the same commands:
+On your own GPU, install the extra packages and run the same commands. The repository includes the
+finished runs, so delete `reports/transformer_runs.json` first if you want to train again:
 
 ```bash
 pip install -e ".[transformer]"

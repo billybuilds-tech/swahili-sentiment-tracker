@@ -6,15 +6,15 @@ AfroXLMR is a multilingual model that was trained further on African languages, 
 
 ## Scores
 
-| Model | Runs | Dev macro F1 | Test macro F1 | Test weighted F1 |
-|---|---:|---:|---:|---:|
-| TF-IDF baseline | 1 | 0.453 | 0.462 | 0.538 |
-| Davlan/afro-xlmr-base | 3 | 0.548 ± 0.010 | 0.568 ± 0.009 | 0.593 ± 0.013 |
-| Davlan/afro-xlmr-large | 3 | 0.540 ± 0.014 | 0.566 ± 0.043 | 0.569 ± 0.049 |
-| AfroXLMR-large, the organisers' baseline (published) | | | | 0.634 |
-| NLNDE, first place (published) | | | | 0.657 |
+| Model | Runs | Dev macro F1 | Test macro F1 | Test weighted F1 | Test negative recall |
+|---|---:|---:|---:|---:|---:|
+| TF-IDF baseline | 1 | 0.453 | 0.462 | 0.538 | 0.388 |
+| Davlan/afro-xlmr-base | 3 | 0.548 ± 0.010 | 0.568 ± 0.009 | 0.593 ± 0.013 | 0.621 ± 0.031 |
+| Davlan/afro-xlmr-large | 3 | 0.540 ± 0.014 | 0.566 ± 0.043 | 0.569 ± 0.049 | 0.771 ± 0.019 |
+| AfroXLMR-large, the organisers' baseline (published) | | | | 0.634 | |
+| NLNDE, first place (published) | | | | 0.657 | |
 
-Scores with ± are the mean and standard deviation over runs with different random seeds. Dev is a little optimistic for AfroXLMR because it also picks the epoch to keep. The published scores are from the [SemEval-2023 Task 12 paper](https://arxiv.org/abs/2304.06845).
+Scores with ± are the mean and standard deviation over runs with different random seeds. Dev is a little optimistic for AfroXLMR because it also picks the epoch to keep. Negative recall is the share of negative tweets that the model finds. It moves a lot between dev and test, which have only 48 and 80 negative tweets. The published scores are from the [SemEval-2023 Task 12 paper](https://arxiv.org/abs/2304.06845).
 
 ## Where it goes wrong
 
