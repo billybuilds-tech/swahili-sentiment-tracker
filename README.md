@@ -61,7 +61,9 @@ python -m swahili_sentiment.baseline  # train the baseline and write its report,
 pytest
 ```
 
-## Credit
+## License and credit
+
+The code is under the [MIT License](LICENSE).
 
 The AfriSenti repository publishes the dataset under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you use it, cite its authors:

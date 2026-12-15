@@ -8,6 +8,8 @@ version = "0.1.0"
 description = "Sentiment analysis for Swahili tweets and customer reviews, with polarity tracking over time"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "matplotlib>=3.9",
     "pandas>=2.2",
