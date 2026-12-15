@@ -1,0 +1,193 @@
+"""Describe the dataset and write reports/data.md with its chart.
+
+Run with: python -m swahili_sentiment.explore
+"""
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.metrics import accuracy_score, f1_score
+
+from swahili_sentiment import LABELS
+from swahili_sentiment.data import ROOT, SPLITS, build, download, load_raw
+
+REPORTS_DIR = ROOT / "reports"
+COLORS = {"negative": "#ec4647", "neutral": "#9c9c9c", "positive": "#257de0"}
+NEAR_COPY = 0.8
+
+
+def label_counts(data: pd.DataFrame) -> pd.DataFrame:
+    """Tweets per label (rows) and split (columns)."""
+    return pd.crosstab(data["label"], data["split"]).reindex(index=LABELS, columns=SPLITS)
+
+
+def always_neutral(data: pd.DataFrame, split: str = "dev") -> tuple[float, float]:
+    """Accuracy and macro F1 of a model that answers neutral every time."""
+    truth = data.loc[data["split"] == split, "label"]
+    guess = ["neutral"] * len(truth)
+    return (
+        accuracy_score(truth, guess),
+        f1_score(truth, guess, labels=LABELS, average="macro", zero_division=0),
+    )
+
+
+def typical_words(train: pd.DataFrame, label: str, top: int = 10, min_tweets: int = 10):
+    """Words that appear in this label's tweets more often than in all the other tweets.
+
+    Each word gets the share of tweets that contain it inside and outside the label. The
+    ranking is a two-proportion z-score, so a rare word needs a big gap to reach the top.
+    """
+    vectorizer = CountVectorizer(binary=True, min_df=min_tweets)
+    contains = vectorizer.fit_transform(train["text"])
+    inside = (train["label"] == label).to_numpy()
+    n_in, n_out = inside.sum(), (~inside).sum()
+    count_in = np.asarray(contains[inside].sum(axis=0)).ravel()
+    count_out = np.asarray(contains[~inside].sum(axis=0)).ravel()
+    pooled = (count_in + count_out) / (n_in + n_out)
+    error = np.sqrt(pooled * (1 - pooled) * (1 / n_in + 1 / n_out))
+    table = pd.DataFrame(
+        {
+            "word": vectorizer.get_feature_names_out(),
+            "inside": count_in / n_in,
+            "outside": count_out / n_out,
+        }
+    )
+    table["z"] = (table["inside"] - table["outside"]) / error
+    return table.nlargest(top, "z").reset_index(drop=True)
+
+
+def near_copies(data: pd.DataFrame, split: str, threshold: float = NEAR_COPY) -> int:
+    """How many tweets in this split are almost the same as a training tweet."""
+    vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
+    train = vectorizer.fit_transform(data.loc[data["split"] == "train", "text"])
+    other = vectorizer.transform(data.loc[data["split"] == split, "text"])
+    closest = (other @ train.T).max(axis=1).toarray().ravel()
+    return int((closest >= threshold).sum())
+
+
+def label_clashes(data: pd.DataFrame, threshold: float = NEAR_COPY) -> tuple[int, int]:
+    """Pairs of tweets that are almost the same, and how many of them have different labels."""
+    vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
+    tweets = vectorizer.fit_transform(data["text"])
+    first, second = np.where(np.triu((tweets @ tweets.T).toarray(), k=1) >= threshold)
+    labels = data["label"].to_numpy()
+    return len(first), int((labels[first] != labels[second]).sum())
+
+
+def draw_labels(counts: pd.Series, path) -> None:
+    """Horizontal bars with the number of tweets for each label."""
+    plt.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
+    fig, ax = plt.subplots(figsize=(7, 2.4), dpi=200)
+    names = list(reversed(LABELS))
+    values = [counts[name] for name in names]
+    ax.barh(names, values, height=0.5, color=[COLORS[name] for name in names])
+    for y, value in enumerate(values):
+        ax.text(value + max(values) * 0.012, y, f"{value:,}", va="center", color="#191919")
+    ax.invert_yaxis()
+    ax.set_xticks([])
+    ax.tick_params(left=False, labelcolor="#191919")
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.spines["left"].set_color("#d4d4d4")
+    ax.set_xlim(0, max(values) * 1.1)
+    ax.set_title("Tweets per label, all splits", loc="left", fontsize=11, color="#191919", pad=10)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+def write_report(raw: pd.DataFrame, data: pd.DataFrame, removed: dict[str, int]) -> str:
+    counts = label_counts(data)
+    totals = counts.sum(axis=1)
+    train = data[data["split"] == "train"]
+    accuracy, macro_f1 = always_neutral(data)
+    words = data["text"].str.split().str.len()
+    pairs, clashes = label_clashes(train)
+    held_out_pairs, held_out_clashes = label_clashes(data[data["split"] != "train"])
+    lines = [
+        "# Data report",
+        "",
+        "Generated by `python -m swahili_sentiment.explore`. Do not edit by hand.",
+        "",
+        "## Size and labels",
+        "",
+        "![Tweets per label](figures/labels.png)",
+        "",
+        "| Label | Train | Dev | Test | Total | Share |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for label in LABELS:
+        row = counts.loc[label]
+        lines.append(
+            f"| {label} | {row['train']:,} | {row['dev']:,} | {row['test']:,} "
+            f"| {totals[label]:,} | {totals[label] / totals.sum():.0%} |"
+        )
+    lines += [
+        f"| all | {counts['train'].sum():,} | {counts['dev'].sum():,} "
+        f"| {counts['test'].sum():,} | {totals.sum():,} | 100% |",
+        "",
+        f"A model that always answers neutral gets {accuracy:.0%} accuracy on dev but a macro F1 "
+        f"of only {macro_f1:.2f}. Macro F1 gives the three labels equal weight, so it is the main "
+        "score in this project.",
+        "",
+        "## Cleaning",
+        "",
+        f"The raw files hold {len(raw):,} tweets. Cleaning removed {sum(removed.values())} rows, "
+        "all from train:",
+        "",
+        "| Reason | Rows |",
+        "|---|---:|",
+        *[f"| {reason} | {count} |" for reason, count in removed.items()],
+        "",
+        "Dev and test keep every tweet, so scores can be compared with published results.",
+        "",
+        f"After cleaning, {near_copies(data, 'dev')} dev tweets and {near_copies(data, 'test')} "
+        "test tweets are still close to a training tweet (cosine similarity of "
+        f"{NEAR_COPY} or more on character n-grams).",
+        "",
+        "## Label noise",
+        "",
+        f"The training split has {pairs} pairs of tweets that pass the same similarity test, and "
+        f"{clashes} of those pairs disagree: one tweet is neutral and the other positive. Most "
+        'of them are replies from phone company support accounts. One example is "Tunaomba namba '
+        'yako DM kwa msaada zaidi" (please send us your number by DM for more help). It is '
+        "neutral in one row, and positive in another row that only adds the agent's initials.",
+        "",
+        f"Dev and test have the same problem: {held_out_clashes} of their {held_out_pairs} close "
+        "pairs disagree. Part of the error in every score therefore comes from the labels.",
+        "",
+        "## Length",
+        "",
+        f"Tweets have {words.median():.0f} words in the middle of the range, "
+        f"{words.quantile(0.95):.0f} at the 95th percentile and {words.max()} at most.",
+        "",
+        "## Words that lean towards each label",
+        "",
+        "Training tweets only. The two numbers are the share of tweets with the word inside the "
+        "label and in all other tweets.",
+        "",
+    ]
+    for label in LABELS:
+        lines += [f"**{label}**", "", "| Word | Inside | Outside |", "|---|---:|---:|"]
+        for row in typical_words(train, label).itertuples():
+            lines.append(f"| {row.word} | {row.inside:.1%} | {row.outside:.1%} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    download()
+    raw = load_raw()
+    data, removed = build(raw)
+    draw_labels(label_counts(data).sum(axis=1), REPORTS_DIR / "figures" / "labels.png")
+    report = write_report(raw, data, removed)
+    (REPORTS_DIR / "data.md").write_text(report, encoding="utf-8", newline="\n")
+    print(f"Wrote {REPORTS_DIR / 'data.md'}")
+
+
+if __name__ == "__main__":
+    main()
