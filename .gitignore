@@ -6,3 +6,6 @@ __pycache__/
 
 # Downloaded and rebuilt by the code, see README
 data/
+
+# Fine-tuned weights, over 1 GB each
+models/

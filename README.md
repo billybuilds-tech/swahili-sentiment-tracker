@@ -61,6 +61,22 @@ python -m swahili_sentiment.baseline  # train the baseline and write its report,
 pytest
 ```
 
+### Fine-tuning AfroXLMR
+
+This part needs a GPU. The notebook runs it on a free Google Colab GPU and saves the answers of every
+run:
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/billybuilds-tech/swahili-sentiment-tracker/blob/main/notebooks/train_afroxlmr.ipynb)
+
+On your own GPU, install the extra packages and run the same commands:
+
+```bash
+pip install -e ".[transformer]"
+python -m swahili_sentiment.transformer --size base
+python -m swahili_sentiment.transformer --size large
+python -m swahili_sentiment.compare   # write the report
+```
+
 ## License and credit
 
 The code is under the [MIT License](LICENSE).
