@@ -19,6 +19,13 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 transformer = ["torch>=2.6", "transformers>=5"]
+web = [
+    "onnx>=1.18",
+    "onnxruntime>=1.22",
+    "onnxscript>=0.5",
+    "pyarrow>=18",
+    "swahili-sentiment-tracker[transformer]",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
