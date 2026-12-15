@@ -15,7 +15,8 @@ Labels a Swahili tweet or comment as negative, neutral or positive. It is
 [AfroXLMR-base](https://huggingface.co/Davlan/afro-xlmr-base) fine-tuned on 1,793 Swahili tweets from
 [AfriSenti](https://github.com/afrisenti-semeval/afrisent-semeval-2023). The code, the reports and a
 tool that tracks opinion over time are in
-[swahili-sentiment-tracker](https://github.com/billybuilds-tech/swahili-sentiment-tracker).
+[swahili-sentiment-tracker](https://github.com/billybuilds-tech/swahili-sentiment-tracker). You can
+[try it in your browser](https://huggingface.co/spaces/billybuilds-tech/swahili-sentiment-tracker).
 
 ## Use
 
@@ -47,8 +48,9 @@ F1 on test.
 
 - About four in ten single answers are wrong. The model is better suited to the trend of many comments
   than to decisions about one person or one comment.
-- Complaints that only state a fact, such as "Nimesubiri siku nne bila majibu" (I have waited four days
-  without a reply), are often labelled neutral.
+- It finds about two thirds of the negative tweets in test. Complaints that only state a fact, such as
+  "Nimesubiri siku nne bila majibu" (I have waited four days without a reply), are often labelled
+  neutral, and so are some plain ones, such as "Huduma mbovu kabisa" (completely bad service).
 - The training data is tweets from Kenya and Tanzania. Other kinds of text have not been measured.
 - Some training labels contradict each other, mostly between neutral and positive.
 

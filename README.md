@@ -1,15 +1,10 @@
 # Swahili Sentiment Tracker
 
-Work in progress. The goal is a model that reads a Swahili tweet or customer review, says whether it
-is positive, negative or neutral, and shows how opinion changes over time.
+A model that reads a Swahili tweet or customer review, says whether it is positive, negative or
+neutral, and shows how opinion changes over time.
 
-## Status
-
-- [x] Download, clean and describe the data
-- [x] Baseline model (TF-IDF and logistic regression)
-- [x] Transformer that knows Swahili (AfroXLMR)
-- [x] Polarity tracking from a CSV of dated comments
-- [ ] Demo that runs in the browser
+**[Try it in your browser](https://huggingface.co/spaces/billybuilds-tech/swahili-sentiment-tracker)**.
+The first use downloads about 130 MB, and the text you write stays on your device.
 
 ## Results
 
@@ -62,6 +57,31 @@ polarity falls below zero.
 In a test on periods of 100 tweets with known labels, AfroXLMR got the direction of real changes
 right 97% of the time but showed only about half of their size. The
 [tracking report](reports/tracking.md) explains the test and how to read a trend.
+
+## Browser demo
+
+The fine-tuned model is 1.1 GB, too big for a web page.
+[web_model.py](src/swahili_sentiment/web_model.py) shrinks it in two steps:
+
+| Version | Size | Macro F1 on test |
+|---|---:|---:|
+| Fine-tuned AfroXLMR-base (best run on dev) | 1,112 MB | 0.578 |
+| Without the word pieces that Swahili text rarely uses | 450 MB | 0.580 |
+| The same with weights in 8 bits | 125 MB | 0.574 |
+
+AfroXLMR knows 250,002 word pieces from many languages. The small version keeps the 34,025 that appear
+in the training tweets or at least three times in Swahili Wikipedia, and gives the same label as the
+original for 98% of the test tweets.
+
+The page is in [web/](web) and needs no build step. Its tests run with `node --test "web/*.test.js"`.
+To make the small model yourself, put the
+[fine-tuned weights](https://huggingface.co/billybuilds-tech/afroxlmr-swahili-sentiment) in
+`models/afroxlmr` and run:
+
+```bash
+pip install -e ".[web]"
+python -m swahili_sentiment.web_model
+```
 
 ## Data
 

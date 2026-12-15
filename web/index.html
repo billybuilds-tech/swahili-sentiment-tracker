@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Label Swahili text as negative, neutral or positive, and see how opinion changes over time."
+    />
+    <title>Swahili Sentiment Tracker</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Swahili Sentiment Tracker</h1>
+      <p>
+        Write something in Swahili and the model labels it negative, neutral or positive. It runs in
+        your browser, so what you write stays on your device.
+      </p>
+    </header>
+
+    <main>
+      <section aria-labelledby="sentence-title">
+        <h2 id="sentence-title">Label a sentence</h2>
+        <form id="sentence-form">
+          <label for="sentence">Swahili sentence</label>
+          <textarea id="sentence" rows="2" maxlength="500" lang="sw" required></textarea>
+          <div class="examples">
+            <span id="examples-label">Or try one of these</span>
+            <ul aria-labelledby="examples-label">
+              <li>
+                <button type="button" class="example">
+                  <span lang="sw">Huduma nzuri sana, asanteni!</span> <small>Very good service, thank you!</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="example">
+                  <span lang="sw">Nimechoka na huduma yenu mbovu</span> <small>I am tired of your bad service</small>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="example">
+                  <span lang="sw">Duka linafungua saa ngapi?</span> <small>What time does the shop open?</small>
+                </button>
+              </li>
+            </ul>
+          </div>
+          <button type="submit" class="primary" data-needs-model>Label sentence</button>
+        </form>
+        <div id="sentence-status" class="status" role="status"></div>
+        <dl id="answer" class="answer" aria-live="polite" hidden></dl>
+        <p class="note">
+          About four in ten single answers are wrong. Many complaints come out neutral, such as
+          <q lang="sw">Nimesubiri siku nne bila majibu</q> (I have waited four days without a
+          reply) and even <q lang="sw">Huduma mbovu kabisa</q> (completely bad service).
+        </p>
+      </section>
+
+      <section aria-labelledby="trend-title">
+        <h2 id="trend-title">Track opinion over time</h2>
+        <p>
+          Choose a CSV file with a <code>date</code> column (<span class="whole">2026-12-31</span>) and a <code>text</code>
+          column, or use 84 made-up comments about an online shop whose deliveries ran late in
+          October.
+        </p>
+        <div class="actions">
+          <button type="button" id="use-example" class="primary" data-needs-model>
+            Use the example comments
+          </button>
+          <label class="file">
+            <input type="file" id="file" accept=".csv,text/csv" />
+            <span>Choose a CSV file</span>
+          </label>
+        </div>
+        <div id="trend-status" class="status" role="status"></div>
+
+        <div id="trend-result" hidden>
+          <div class="toolbar">
+            <label for="every">Group by</label>
+            <select id="every">
+              <option value="day">Day</option>
+              <option value="week" selected>Week</option>
+              <option value="month">Month</option>
+            </select>
+            <button type="button" id="save">Save labelled comments</button>
+          </div>
+          <figure>
+            <figcaption>
+              <strong>Polarity</strong>: share of positive minus share of negative comments. The
+              shaded area is the 95% interval.
+            </figcaption>
+            <div id="chart"></div>
+          </figure>
+          <p class="note">
+            In a <a href="https://github.com/billybuilds-tech/swahili-sentiment-tracker/blob/main/reports/tracking.md">test
+            on periods of 100 tweets</a>, the direction of real changes was right 97% of the time,
+            but the chart showed only about half of their size.
+          </p>
+          <details>
+            <summary>Numbers for each period</summary>
+            <div class="scroll"><table id="periods"></table></div>
+          </details>
+          <details>
+            <summary>Every comment and its label</summary>
+            <div class="scroll"><table id="comments"></table></div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        The model is AfroXLMR-base, fine-tuned on Swahili tweets from AfriSenti (macro F1 0.57 on its
+        test set). Read the
+        <a href="https://github.com/billybuilds-tech/swahili-sentiment-tracker">code and reports</a> or
+        the <a href="https://huggingface.co/billybuilds-tech/afroxlmr-swahili-sentiment">model card</a>.
+      </p>
+    </footer>
+  </body>
+</html>
