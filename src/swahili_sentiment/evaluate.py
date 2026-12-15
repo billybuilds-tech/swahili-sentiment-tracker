@@ -7,6 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
 from sklearn.metrics import (
     accuracy_score,
@@ -17,6 +18,8 @@ from sklearn.metrics import (
 
 from swahili_sentiment import LABELS
 
+# Segoe UI comes with Windows. DejaVu Sans comes with matplotlib, so it is always there.
+CHART_FONT = "Segoe UI" if "Segoe UI" in font_manager.get_font_names() else "DejaVu Sans"
 BLUES = LinearSegmentedColormap.from_list("blues", ["#cce3fd", "#6aabf1", "#257de0", "#0e3d7e"])
 
 
@@ -61,7 +64,7 @@ def macro_f1_interval(truth, guess, rounds: int = 1000, seed: int = 0) -> tuple[
 
 def draw_confusion(table: pd.DataFrame, title: str, path) -> None:
     """Grid where each row adds up to 100% of the tweets with that true label."""
-    plt.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
+    plt.rcParams["font.family"] = CHART_FONT
     share = table.div(table.sum(axis=1), axis=0)
     fig, ax = plt.subplots(figsize=(5.6, 4.2), dpi=200)
     ax.pcolormesh(share.to_numpy(), cmap=BLUES, vmin=0, vmax=1, edgecolor="white", linewidth=2)

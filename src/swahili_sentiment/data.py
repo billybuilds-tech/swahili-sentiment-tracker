@@ -103,8 +103,7 @@ def build(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     conflicting = candidates & key.isin(labels_per_key[labels_per_key > 1].index)
 
     candidates &= ~conflicting
-    repeated = pd.Series(False, index=data.index)
-    repeated[candidates] = key[candidates].duplicated()
+    repeated = key[candidates].duplicated().reindex(data.index, fill_value=False)
 
     removed = {
         "also in dev or test": int(leaked.sum()),

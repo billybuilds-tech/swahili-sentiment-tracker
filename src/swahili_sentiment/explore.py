@@ -15,6 +15,7 @@ from sklearn.metrics import accuracy_score, f1_score
 
 from swahili_sentiment import LABELS
 from swahili_sentiment.data import ROOT, SPLITS, build, download, load_raw
+from swahili_sentiment.evaluate import CHART_FONT
 
 REPORTS_DIR = ROOT / "reports"
 COLORS = {"negative": "#ec4647", "neutral": "#9c9c9c", "positive": "#257de0"}
@@ -81,7 +82,7 @@ def label_clashes(data: pd.DataFrame, threshold: float = NEAR_COPY) -> tuple[int
 
 def draw_labels(counts: pd.Series, path) -> None:
     """Horizontal bars with the number of tweets for each label."""
-    plt.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
+    plt.rcParams["font.family"] = CHART_FONT
     fig, ax = plt.subplots(figsize=(7, 2.4), dpi=200)
     names = list(reversed(LABELS))
     values = [counts[name] for name in names]
